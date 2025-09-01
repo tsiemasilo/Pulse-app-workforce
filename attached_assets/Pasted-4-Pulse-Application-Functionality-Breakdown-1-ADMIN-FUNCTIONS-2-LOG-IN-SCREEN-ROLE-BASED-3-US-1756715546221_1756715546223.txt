@@ -1,0 +1,113 @@
+4.Pulse Application Functionality Breakdown
+
+1.ADMIN FUNCTIONS
+2.LOG-IN SCREEN – ROLE BASED
+3.USER ACCESS MANAGEMENT 
+4.ATTENDANCE MANAGEMENT
+5.ASSET MANAGEMENT
+6.SOFTWARE LICENSE MANAGEMENT
+7.HEAD COUNT MANAGEMENT (AS PER WFM ETC FUNCTIONS)
+
+5.Applications Interfaces
+1.HCMIS
+2.BIOMETRICS
+3.Altdesk, Kimai, etc
+
+NOTIFICATIONS TO DIVISIONS ETC VIA EMAIL OR ACCESS GRANTED TO SYSTEM FOR ACTION…
+RULES TO BE DEFINED
+6.User Access Management (as per form layout)
+
+	User Access, Role Change, and Termination Request Form
+		
+	Section 1: Request Details	
+	Request Type (select one)	☒New User Access ☐Role Change ☐Termination ☐Add User to Workgroup ☐Remove User from Workgroup
+	Date of Request	 
+	Requested by (Name & Position)	 
+	Contact Email	 
+	Contact Phone	 
+		
+		
+	Section 2: User Details	
+	Full Name	 
+	Employee ID	 
+	Position/Role	 
+	Department	 
+	Manager’s Name & Position	 
+	Manager’s Contact	 
+	User’s Location	 
+
+Section 3: New Access / Role Change Details (Complete this section for new access or role change requests only)
+System(s) to Access	 
+Access Level or Role Profile Requested	 
+Reason for Access/Role Change	 
+	
+	
+Section 4: Add/Remove User from Workgroup (Complete this section for adding/removing user to/from workgroup only)
+Section 4: Add/Remove User from Queues (Complete this section for adding/removing user to/from Queues only)
+System(s) to Access	 
+Workgroup/Queue Name	 
+Role (Member/Leader)	 
+Reason	 
+Duration	 
+	
+	
+Section 5: Termination Details (Complete this section for termination requests only)
+Termination Date	 
+Reason for Termination	 
+Are all tickets reassigned?	☒Yes  ☐No
+
+			
+Section 6: Approvals			
+Approver	Name	Signature	Date
+Requester’s Manager	 	 	 
+Workforce Management (WFM)	 	 	 
+Human Resources (HR)	 	 	 
+Knowledge Management (KM)	 	 	 
+
+Section 7: Administrator Use Only	
+Action Taken	 
+Date Action Completed	 
+Administrator’s Name	 
+Notes/Comments	 
+
+REQUEST / ACTION TYPE
+1.NEW ACCESS
+2.TERMINATION
+3.ROLE CHANGE
+4.ADD WORKGROUP (TEMP/PERM BASIS) RULES APPLY
+5.REMOVE WRKGROUP
+
+OPTION 1 AND 3: SECTION 1 (REQUESTER),2 (EMPLOYEE/USER/AGENT),3(SYSTEMS, ROLE),6,7
+OPTION 2: SECTION 1,2,5 (TERM INFO),6,7
+OPTION 4 AND 5: SECTION 1,2,4 (WRKGROUP INFO),6,7
+LIST TABLE NAMES REQUIRED: EMPLOYEE, TITLE, STATUS
+HOW DOES TABLES RELATE MANAGER, TEAM LEADER, AGENT…
+SPECIFY DROP DOWN TABLES – AS PER FORM ETC
+RULES AND NOTIFICATIONS REQUIRED VIA EMAIL ETC 
+
+7.Attendance Management
+TABLES: EMPLOYEE INFO I.E. NAME, TITLE, STATUS, ETC
+HOW TO RELATE TO MANAGER, TL, AGENT ETC
+MANAGER, TEAM LEADER INFO
+LIST OF AGENTS PER TEAM LEADER     
+AGENT NAME	ATTEND STATUS	COMMENT	NEW TEAM
+list	Drop down/Information from HCM leave & Biometrics	Drop down/Insert	Drop down
+                             
+STATUS: LEAVE TYPE, AT WORK, MOVED – TEMP/PERM, ABSENT, ETC
+COMMENT: 
+NEW TEAM/WRKGROUP: GO TO USER MANAGEMENT OR ROUTE TO THE SCREEN
+PROVIDE FOR CAPTURE, EDIT, VIEW AND REPORT
+RULES AND NOTIFICATIONS TO MANAGERS, HR ETC   
+
+8.Asset Management
+(Book laptop in and out) functions
+TABLES: EMPLOYEE INFO I.E. NAME, TITLE, STATUS, ETC
+HOW TO RELATE TO MANAGER, TL, AGENT ETC
+MANAGER, TEAM LEADER INFO
+LIST OF AGENTS PER TEAM LEADER 
+AGENT NAME	LAPTOP STATUS	COMMENT     
+List		
+                   
+STATUS: SELECT INFICATOR FOR ACTION BOOK IN OR OUT
+COMMENT: LAPTOP MISSING ETC 
+RULES AND NOTIFICATIONS TO MANAGERS ETC 
