@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Asset Management - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-laptop me-2"></i>Asset Management</h1>
+            {% if current_user.role in ['admin', 'manager', 'team_leader'] %}
+            <a href="{{ url_for('main.manage_assets') }}" class="btn btn-primary">
+                <i class="fas fa-exchange-alt me-1"></i>Manage Assets
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Asset Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-white">Available</h5>
+                        <h2 class="text-white">{{ assets | selectattr("status", "equalto", "available") | list | length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x text-white opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-white">Assigned</h5>
+                        <h2 class="text-white">{{ assets | selectattr("status", "equalto", "assigned") | list | length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user fa-2x text-white opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-dark">Maintenance</h5>
+                        <h2 class="text-dark">{{ assets | selectattr("status", "equalto", "maintenance") | list | length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tools fa-2x text-dark opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-white">Missing</h5>
+                        <h2 class="text-white">{{ assets | selectattr("status", "equalto", "missing") | list | length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x text-white opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assets List -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Assets</h5>
+            </div>
+            <div class="card-body">
+                {% if assets %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Asset Type</th>
+                                    <th>Serial Number</th>
+                                    <th>Model</th>
+                                    <th>Manufacturer</th>
+                                    <th>Status</th>
+                                    <th>Condition</th>
+                                    <th>Current Assignment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for asset in assets %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-laptop me-2"></i>{{ asset.asset_type.title() }}
+                                    </td>
+                                    <td>{{ asset.serial_number }}</td>
+                                    <td>{{ asset.model or 'N/A' }}</td>
+                                    <td>{{ asset.manufacturer or 'N/A' }}</td>
+                                    <td>
+                                        {% if asset.status == 'available' %}
+                                            <span class="badge bg-success">Available</span>
+                                        {% elif asset.status == 'assigned' %}
+                                            <span class="badge bg-primary">Assigned</span>
+                                        {% elif asset.status == 'maintenance' %}
+                                            <span class="badge bg-warning">Maintenance</span>
+                                        {% elif asset.status == 'missing' %}
+                                            <span class="badge bg-danger">Missing</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ asset.status.title() }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if asset.condition == 'good' %}
+                                            <span class="badge bg-success">Good</span>
+                                        {% elif asset.condition == 'fair' %}
+                                            <span class="badge bg-warning">Fair</span>
+                                        {% elif asset.condition == 'poor' %}
+                                            <span class="badge bg-danger">Poor</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ asset.condition.title() }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set active_assignment = asset.assignments | selectattr("status", "equalto", "active") | first %}
+                                        {% if active_assignment %}
+                                            <div>
+                                                <strong>{{ active_assignment.employee.full_name }}</strong>
+                                                <br><small class="text-muted">{{ active_assignment.employee.employee_id }}</small>
+                                                <br><small class="text-muted">Since: {{ active_assignment.assigned_date.strftime('%Y-%m-%d') }}</small>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">Not assigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if current_user.role in ['admin', 'manager', 'team_leader'] %}
+                                            {% if asset.status == 'available' %}
+                                                <a href="{{ url_for('main.manage_assets') }}?asset_id={{ asset.id }}&action=assign" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-sign-out-alt me-1"></i>Assign
+                                                </a>
+                                            {% elif asset.status == 'assigned' %}
+                                                <a href="{{ url_for('main.manage_assets') }}?asset_id={{ asset.id }}&action=return" 
+                                                   class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-sign-in-alt me-1"></i>Return
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-laptop fa-3x mb-3"></i>
+                        <h5>No Assets Found</h5>
+                        <p>There are no assets registered in the system.</p>
+                        {% if current_user.role == 'admin' %}
+                        <p class="text-info">Contact your system administrator to add assets to the system.</p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Assignments -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Active Assignments</h5>
+            </div>
+            <div class="card-body">
+                {% if assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Asset</th>
+                                    <th>Serial Number</th>
+                                    <th>Assigned Date</th>
+                                    <th>Assigned By</th>
+                                    <th>Comment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in assignments %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ assignment.employee.full_name }}</strong>
+                                            <br><small class="text-muted">{{ assignment.employee.employee_id }}</small>
+                                            <br><small class="text-muted">{{ assignment.employee.department.name if assignment.employee.department else 'N/A' }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-laptop me-2"></i>{{ assignment.asset.asset_type.title() }}
+                                        {% if assignment.asset.model %}
+                                            <br><small class="text-muted">{{ assignment.asset.model }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ assignment.asset.serial_number }}</td>
+                                    <td>{{ assignment.assigned_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ assignment.assigned_by.full_name }}</td>
+                                    <td>
+                                        {% if assignment.comment %}
+                                            <span data-bs-toggle="tooltip" title="{{ assignment.comment }}">
+                                                {{ assignment.comment[:30] }}{% if assignment.comment|length > 30 %}...{% endif %}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">No comment</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if current_user.role in ['admin', 'manager', 'team_leader'] %}
+                                        <a href="{{ url_for('main.manage_assets') }}?asset_id={{ assignment.asset.id }}&action=return" 
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-sign-in-alt me-1"></i>Return
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <h5>No Active Assignments</h5>
+                        <p>There are currently no active asset assignments.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

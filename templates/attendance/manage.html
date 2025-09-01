@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Attendance - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-calendar-plus me-2"></i>Manage Attendance</h1>
+            <a href="{{ url_for('main.attendance_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Attendance
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Update Attendance Record</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.user_id.label(class="form-label") }}
+                            {{ form.user_id(class="form-select" + (" is-invalid" if form.user_id.errors else "")) }}
+                            {% if form.user_id.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.user_id.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.date.label(class="form-label") }}
+                            {{ form.date(class="form-control" + (" is-invalid" if form.date.errors else "")) }}
+                            {% if form.date.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.date.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.status.label(class="form-label") }}
+                            {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else ""), id="attendanceStatus") }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.status.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" id="leaveTypeSection">
+                            {{ form.leave_type.label(class="form-label") }}
+                            {{ form.leave_type(class="form-select" + (" is-invalid" if form.leave_type.errors else "")) }}
+                            {% if form.leave_type.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.leave_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Required only for leave status</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3" id="newTeamSection">
+                            {{ form.new_team_id.label(class="form-label") }}
+                            {{ form.new_team_id(class="form-select" + (" is-invalid" if form.new_team_id.errors else "")) }}
+                            {% if form.new_team_id.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.new_team_id.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Required only for moved status</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.comment.label(class="form-label") }}
+                        {{ form.comment(class="form-control" + (" is-invalid" if form.comment.errors else ""), rows="3") }}
+                        {% if form.comment.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.comment.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">Optional additional information</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('main.attendance_index') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Attendance
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Status Guidelines -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Attendance Status Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-briefcase me-2 text-success"></i>At Work</h6>
+                        <p class="text-muted small">Employee is present and working normally.</p>
+                        
+                        <h6><i class="fas fa-plane me-2 text-warning"></i>On Leave</h6>
+                        <p class="text-muted small">Employee is on approved leave. Specify leave type.</p>
+                        
+                        <h6><i class="fas fa-times-circle me-2 text-danger"></i>Absent</h6>
+                        <p class="text-muted small">Employee is absent without approved leave.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exchange-alt me-2 text-info"></i>Moved - Temporary</h6>
+                        <p class="text-muted small">Employee temporarily assigned to different team.</p>
+                        
+                        <h6><i class="fas fa-arrow-right me-2 text-secondary"></i>Moved - Permanent</h6>
+                        <p class="text-muted small">Employee permanently transferred to different team.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('attendanceStatus');
+    const leaveTypeSection = document.getElementById('leaveTypeSection');
+    const newTeamSection = document.getElementById('newTeamSection');
+    
+    function toggleFields() {
+        const status = statusSelect.value;
+        
+        // Show/hide leave type field
+        if (status === 'leave') {
+            leaveTypeSection.style.display = 'block';
+        } else {
+            leaveTypeSection.style.display = 'none';
+        }
+        
+        // Show/hide new team field
+        if (status === 'moved_temp' || status === 'moved_perm') {
+            newTeamSection.style.display = 'block';
+        } else {
+            newTeamSection.style.display = 'none';
+        }
+    }
+    
+    statusSelect.addEventListener('change', toggleFields);
+    
+    // Initial setup
+    toggleFields();
+    
+    // Set today's date as default
+    const dateField = document.querySelector('input[name="date"]');
+    if (!dateField.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateField.value = today;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Access Request - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-clipboard-check me-2"></i>Manage Access Request #{{ access_request.id }}</h1>
+            <a href="{{ url_for('main.user_access_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Requests
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Request Details -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Request Details</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Request Type:</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge bg-secondary">{{ access_request.request_type.replace('_', ' ').title() }}</span>
+                    </dd>
+                    
+                    <dt class="col-sm-3">Status:</dt>
+                    <dd class="col-sm-9">
+                        {% if access_request.status == 'pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif access_request.status == 'approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif access_request.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% elif access_request.status == 'completed' %}
+                            <span class="badge bg-info">Completed</span>
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-3">Requested By:</dt>
+                    <dd class="col-sm-9">{{ access_request.requester.full_name if access_request.requester else 'Unknown' }}</dd>
+                    
+                    <dt class="col-sm-3">Date Requested:</dt>
+                    <dd class="col-sm-9">{{ access_request.date_requested.strftime('%Y-%m-%d %H:%M') }}</dd>
+                    
+                    <dt class="col-sm-3">Contact Email:</dt>
+                    <dd class="col-sm-9">{{ access_request.requester_contact_email }}</dd>
+                    
+                    {% if access_request.requester_contact_phone %}
+                    <dt class="col-sm-3">Contact Phone:</dt>
+                    <dd class="col-sm-9">{{ access_request.requester_contact_phone }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>User Information</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-5">Name:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_full_name or 'New User' }}</dd>
+                    
+                    {% if access_request.user_employee_id %}
+                    <dt class="col-sm-5">Employee ID:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_employee_id }}</dd>
+                    {% endif %}
+                    
+                    {% if access_request.user_position %}
+                    <dt class="col-sm-5">Position:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_position }}</dd>
+                    {% endif %}
+                    
+                    {% if access_request.user_department %}
+                    <dt class="col-sm-5">Department:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_department }}</dd>
+                    {% endif %}
+                    
+                    {% if access_request.user_manager_name %}
+                    <dt class="col-sm-5">Manager:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_manager_name }}</dd>
+                    {% endif %}
+                    
+                    {% if access_request.user_location %}
+                    <dt class="col-sm-5">Location:</dt>
+                    <dd class="col-sm-7">{{ access_request.user_location }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Request Specific Details -->
+{% if access_request.request_type in ['new_access', 'role_change'] %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-key me-2"></i>Access Details</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            {% if access_request.systems_requested %}
+            <dt class="col-sm-3">Systems Requested:</dt>
+            <dd class="col-sm-9">{{ access_request.systems_requested }}</dd>
+            {% endif %}
+            
+            {% if access_request.access_level_requested %}
+            <dt class="col-sm-3">Access Level:</dt>
+            <dd class="col-sm-9">{{ access_request.access_level_requested }}</dd>
+            {% endif %}
+            
+            {% if access_request.reason_for_access %}
+            <dt class="col-sm-3">Reason:</dt>
+            <dd class="col-sm-9">{{ access_request.reason_for_access }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if access_request.request_type in ['add_workgroup', 'remove_workgroup'] %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-users-cog me-2"></i>Workgroup Details</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            {% if access_request.workgroup %}
+            <dt class="col-sm-3">Workgroup:</dt>
+            <dd class="col-sm-9">{{ access_request.workgroup.name }}</dd>
+            {% endif %}
+            
+            {% if access_request.workgroup_role %}
+            <dt class="col-sm-3">Role:</dt>
+            <dd class="col-sm-9">{{ access_request.workgroup_role.title() }}</dd>
+            {% endif %}
+            
+            {% if access_request.workgroup_duration %}
+            <dt class="col-sm-3">Duration:</dt>
+            <dd class="col-sm-9">{{ access_request.workgroup_duration }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+{% if access_request.request_type == 'termination' %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-user-times me-2"></i>Termination Details</h5>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            {% if access_request.termination_date %}
+            <dt class="col-sm-3">Termination Date:</dt>
+            <dd class="col-sm-9">{{ access_request.termination_date.strftime('%Y-%m-%d') }}</dd>
+            {% endif %}
+            
+            {% if access_request.termination_reason %}
+            <dt class="col-sm-3">Reason:</dt>
+            <dd class="col-sm-9">{{ access_request.termination_reason }}</dd>
+            {% endif %}
+            
+            <dt class="col-sm-3">Tickets Reassigned:</dt>
+            <dd class="col-sm-9">
+                {% if access_request.tickets_reassigned %}
+                    <span class="badge bg-success">Yes</span>
+                {% else %}
+                    <span class="badge bg-warning">No</span>
+                {% endif %}
+            </dd>
+        </dl>
+    </div>
+</div>
+{% endif %}
+
+<!-- Approvals Section -->
+{% if current_user.can_approve_requests() %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Approvals</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <!-- Manager Approval -->
+            <div class="col-md-6 mb-3">
+                <div class="card border-{% if access_request.manager_approved %}success{% elif access_request.manager_approved == False %}danger{% else %}secondary{% endif %}">
+                    <div class="card-header">
+                        <h6 class="mb-0">Manager Approval</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if access_request.manager_approved is not none %}
+                            <p>
+                                <strong>Status:</strong> 
+                                {% if access_request.manager_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>By:</strong> {{ access_request.manager_approved_by }}</p>
+                            <p><strong>Date:</strong> {{ access_request.manager_approved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% else %}
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="approval_type" value="manager">
+                                <div class="mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="approved" id="managerApproved">
+                                        <label class="form-check-label" for="managerApproved">Approved</label>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <textarea name="notes" class="form-control" rows="2" placeholder="Notes/Comments"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- WFM Approval -->
+            <div class="col-md-6 mb-3">
+                <div class="card border-{% if access_request.wfm_approved %}success{% elif access_request.wfm_approved == False %}danger{% else %}secondary{% endif %}">
+                    <div class="card-header">
+                        <h6 class="mb-0">Workforce Management (WFM)</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if access_request.wfm_approved is not none %}
+                            <p>
+                                <strong>Status:</strong> 
+                                {% if access_request.wfm_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>By:</strong> {{ access_request.wfm_approved_by }}</p>
+                            <p><strong>Date:</strong> {{ access_request.wfm_approved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% else %}
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="approval_type" value="wfm">
+                                <div class="mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="approved" id="wfmApproved">
+                                        <label class="form-check-label" for="wfmApproved">Approved</label>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <textarea name="notes" class="form-control" rows="2" placeholder="Notes/Comments"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- HR Approval -->
+            <div class="col-md-6 mb-3">
+                <div class="card border-{% if access_request.hr_approved %}success{% elif access_request.hr_approved == False %}danger{% else %}secondary{% endif %}">
+                    <div class="card-header">
+                        <h6 class="mb-0">Human Resources (HR)</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if access_request.hr_approved is not none %}
+                            <p>
+                                <strong>Status:</strong> 
+                                {% if access_request.hr_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>By:</strong> {{ access_request.hr_approved_by }}</p>
+                            <p><strong>Date:</strong> {{ access_request.hr_approved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% else %}
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="approval_type" value="hr">
+                                <div class="mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="approved" id="hrApproved">
+                                        <label class="form-check-label" for="hrApproved">Approved</label>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <textarea name="notes" class="form-control" rows="2" placeholder="Notes/Comments"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- KM Approval -->
+            <div class="col-md-6 mb-3">
+                <div class="card border-{% if access_request.km_approved %}success{% elif access_request.km_approved == False %}danger{% else %}secondary{% endif %}">
+                    <div class="card-header">
+                        <h6 class="mb-0">Knowledge Management (KM)</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if access_request.km_approved is not none %}
+                            <p>
+                                <strong>Status:</strong> 
+                                {% if access_request.km_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>By:</strong> {{ access_request.km_approved_by }}</p>
+                            <p><strong>Date:</strong> {{ access_request.km_approved_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                        {% else %}
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="approval_type" value="km">
+                                <div class="mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="approved" id="kmApproved">
+                                        <label class="form-check-label" for="kmApproved">Approved</label>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <textarea name="notes" class="form-control" rows="2" placeholder="Notes/Comments"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Administrator Action -->
+{% if current_user.role == 'admin' %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Administrator Action</h5>
+    </div>
+    <div class="card-body">
+        {% if access_request.date_action_completed %}
+            <dl class="row">
+                <dt class="col-sm-3">Action Taken:</dt>
+                <dd class="col-sm-9">{{ access_request.action_taken }}</dd>
+                
+                <dt class="col-sm-3">Date Completed:</dt>
+                <dd class="col-sm-9">{{ access_request.date_action_completed.strftime('%Y-%m-%d %H:%M') }}</dd>
+                
+                <dt class="col-sm-3">Administrator:</dt>
+                <dd class="col-sm-9">{{ access_request.administrator_name }}</dd>
+                
+                {% if access_request.admin_notes %}
+                <dt class="col-sm-3">Notes:</dt>
+                <dd class="col-sm-9">{{ access_request.admin_notes }}</dd>
+                {% endif %}
+            </dl>
+        {% else %}
+            <form method="POST">
+                <input type="hidden" name="approval_type" value="admin">
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="approved" id="adminCompleted">
+                        <label class="form-check-label" for="adminCompleted">Mark as Completed</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="adminNotes" class="form-label">Action Taken / Notes</label>
+                    <textarea name="notes" id="adminNotes" class="form-control" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Complete Request</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

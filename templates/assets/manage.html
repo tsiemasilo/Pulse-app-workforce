@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Assets - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-exchange-alt me-2"></i>Manage Assets</h1>
+            <a href="{{ url_for('main.assets_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Assets
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-laptop me-2"></i>Asset Assignment</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="assetForm">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.action.label(class="form-label") }}
+                            {{ form.action(class="form-select" + (" is-invalid" if form.action.errors else ""), id="assetAction") }}
+                            {% if form.action.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.action.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.asset_id.label(class="form-label") }}
+                            {{ form.asset_id(class="form-select" + (" is-invalid" if form.asset_id.errors else ""), id="assetSelect") }}
+                            {% if form.asset_id.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.asset_id.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Select asset to assign or return</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.user_id.label(class="form-label") }}
+                            {{ form.user_id(class="form-select" + (" is-invalid" if form.user_id.errors else ""), id="userSelect") }}
+                            {% if form.user_id.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.user_id.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Select employee for assignment</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.comment.label(class="form-label") }}
+                        {{ form.comment(class="form-control" + (" is-invalid" if form.comment.errors else ""), rows="3") }}
+                        {% if form.comment.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.comment.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">Optional notes about the assignment/return</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('main.assets_index') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save me-1"></i>Process Asset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Asset Management Guidelines -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Asset Management Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-sign-out-alt me-2 text-primary"></i>Book Out (Assign)</h6>
+                        <ul class="small text-muted">
+                            <li>Asset must be available for assignment</li>
+                            <li>Employee must be active in the system</li>
+                            <li>Record the purpose and any special instructions</li>
+                            <li>Verify asset condition before assignment</li>
+                        </ul>
+                        
+                        <h6><i class="fas fa-sign-in-alt me-2 text-success"></i>Book In (Return)</h6>
+                        <ul class="small text-muted">
+                            <li>Asset must currently be assigned</li>
+                            <li>Check asset condition upon return</li>
+                            <li>Note any damage or issues found</li>
+                            <li>Update asset status if maintenance required</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Important Notes</h6>
+                        <ul class="small text-muted">
+                            <li>Always verify serial numbers match</li>
+                            <li>Document any pre-existing damage</li>
+                            <li>Notify employee of their responsibilities</li>
+                            <li>Keep records up to date for auditing</li>
+                        </ul>
+                        
+                        <h6><i class="fas fa-clipboard-list me-2 text-info"></i>Asset Status</h6>
+                        <ul class="small text-muted">
+                            <li><strong>Available:</strong> Ready for assignment</li>
+                            <li><strong>Assigned:</strong> Currently in use</li>
+                            <li><strong>Maintenance:</strong> Under repair</li>
+                            <li><strong>Missing:</strong> Location unknown</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const actionSelect = document.getElementById('assetAction');
+    const assetSelect = document.getElementById('assetSelect');
+    const userSelect = document.getElementById('userSelect');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    function updateFormBasedOnAction() {
+        const action = actionSelect.value;
+        
+        if (action === 'assign') {
+            submitBtn.innerHTML = '<i class="fas fa-sign-out-alt me-1"></i>Book Out Asset';
+            submitBtn.className = 'btn btn-primary';
+            userSelect.disabled = false;
+        } else if (action === 'return') {
+            submitBtn.innerHTML = '<i class="fas fa-sign-in-alt me-1"></i>Book In Asset';
+            submitBtn.className = 'btn btn-success';
+            userSelect.disabled = true;
+        }
+    }
+    
+    actionSelect.addEventListener('change', updateFormBasedOnAction);
+    
+    // Pre-select asset and action from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const assetId = urlParams.get('asset_id');
+    const action = urlParams.get('action');
+    
+    if (assetId) {
+        assetSelect.value = assetId;
+    }
+    
+    if (action) {
+        actionSelect.value = action;
+    }
+    
+    // Initial setup
+    updateFormBasedOnAction();
+});
+</script>
+{% endblock %}

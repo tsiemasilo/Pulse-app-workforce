@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Access Request Form - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-file-alt me-2"></i>User Access Request Form</h1>
+            <a href="{{ url_for('main.user_access_index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Requests
+            </a>
+        </div>
+    </div>
+</div>
+
+<form method="POST" id="accessRequestForm">
+    {{ form.hidden_tag() }}
+    
+    <!-- Section 1: Request Details -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Section 1: Request Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.request_type.label(class="form-label") }}
+                    {{ form.request_type(class="form-select", id="requestType") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Date of Request</label>
+                    <input type="text" class="form-control" value="{{ moment().format('YYYY-MM-DD') }}" readonly>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Requested by (Name & Position)</label>
+                    <input type="text" class="form-control" value="{{ current_user.full_name }} - {{ current_user.title.name if current_user.title else 'N/A' }}" readonly>
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.requester_contact_email.label(class="form-label") }}
+                    {{ form.requester_contact_email(class="form-control", value=current_user.email) }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.requester_contact_phone.label(class="form-label") }}
+                    {{ form.requester_contact_phone(class="form-control", value=current_user.phone) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: User Details -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Section 2: User Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row" id="userSection">
+                <div class="col-md-6 mb-3">
+                    {{ form.user_id.label(class="form-label") }}
+                    {{ form.user_id(class="form-select", id="userId") }}
+                    <small class="form-text text-muted">Select existing user or create new</small>
+                </div>
+            </div>
+            
+            <div id="userDetailsSection">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_full_name.label(class="form-label") }}
+                        {{ form.user_full_name(class="form-control") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_employee_id.label(class="form-label") }}
+                        {{ form.user_employee_id(class="form-control") }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_position.label(class="form-label") }}
+                        {{ form.user_position(class="form-control") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_department.label(class="form-label") }}
+                        {{ form.user_department(class="form-control") }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_manager_name.label(class="form-label") }}
+                        {{ form.user_manager_name(class="form-control") }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_manager_contact.label(class="form-label") }}
+                        {{ form.user_manager_contact(class="form-control") }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.user_location.label(class="form-label") }}
+                        {{ form.user_location(class="form-control") }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: New Access / Role Change Details -->
+    <div class="card mb-4" id="accessSection">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-key me-2"></i>Section 3: New Access / Role Change Details</h5>
+            <small class="text-muted">Complete this section for new access or role change requests only</small>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    {{ form.systems_requested.label(class="form-label") }}
+                    {{ form.systems_requested(class="form-control", rows="3") }}
+                    <small class="form-text text-muted">List all systems requiring access</small>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.access_level_requested.label(class="form-label") }}
+                    {{ form.access_level_requested(class="form-control") }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    {{ form.reason_for_access.label(class="form-label") }}
+                    {{ form.reason_for_access(class="form-control", rows="3") }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 4: Workgroup Details -->
+    <div class="card mb-4" id="workgroupSection">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-users-cog me-2"></i>Section 4: Add/Remove User from Workgroup</h5>
+            <small class="text-muted">Complete this section for adding/removing user to/from workgroup only</small>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.workgroup_id.label(class="form-label") }}
+                    {{ form.workgroup_id(class="form-select") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.workgroup_role.label(class="form-label") }}
+                    {{ form.workgroup_role(class="form-select") }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.workgroup_duration.label(class="form-label") }}
+                    {{ form.workgroup_duration(class="form-control") }}
+                    <small class="form-text text-muted">e.g., Permanent, 30 days, 6 months</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5: Termination Details -->
+    <div class="card mb-4" id="terminationSection">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-user-times me-2"></i>Section 5: Termination Details</h5>
+            <small class="text-muted">Complete this section for termination requests only</small>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.termination_date.label(class="form-label") }}
+                    {{ form.termination_date(class="form-control") }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    {{ form.termination_reason.label(class="form-label") }}
+                    {{ form.termination_reason(class="form-control", rows="3") }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <div class="form-check">
+                        {{ form.tickets_reassigned(class="form-check-input") }}
+                        {{ form.tickets_reassigned.label(class="form-check-label") }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('main.user_access_index') }}" class="btn btn-secondary me-md-2">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-1"></i>Submit Request
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const requestType = document.getElementById('requestType');
+    const userId = document.getElementById('userId');
+    const accessSection = document.getElementById('accessSection');
+    const workgroupSection = document.getElementById('workgroupSection');
+    const terminationSection = document.getElementById('terminationSection');
+    const userDetailsSection = document.getElementById('userDetailsSection');
+    
+    function toggleSections() {
+        const type = requestType.value;
+        
+        // Hide all optional sections
+        accessSection.style.display = 'none';
+        workgroupSection.style.display = 'none';
+        terminationSection.style.display = 'none';
+        
+        // Show relevant sections based on request type
+        if (type === 'new_access' || type === 'role_change') {
+            accessSection.style.display = 'block';
+        } else if (type === 'add_workgroup' || type === 'remove_workgroup') {
+            workgroupSection.style.display = 'block';
+        } else if (type === 'termination') {
+            terminationSection.style.display = 'block';
+        }
+    }
+    
+    function populateUserDetails() {
+        const selectedUserId = userId.value;
+        if (selectedUserId && selectedUserId !== '0') {
+            // Fetch user details and populate form
+            fetch(`/api/user/${selectedUserId}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.querySelector('input[name="user_full_name"]').value = data.full_name;
+                    document.querySelector('input[name="user_employee_id"]').value = data.employee_id;
+                    document.querySelector('input[name="user_position"]').value = data.position;
+                    document.querySelector('input[name="user_department"]').value = data.department;
+                    document.querySelector('input[name="user_manager_name"]').value = data.manager_name;
+                    document.querySelector('input[name="user_location"]').value = data.location;
+                });
+        } else {
+            // Clear form for new user
+            document.querySelector('input[name="user_full_name"]').value = '';
+            document.querySelector('input[name="user_employee_id"]').value = '';
+            document.querySelector('input[name="user_position"]').value = '';
+            document.querySelector('input[name="user_department"]').value = '';
+            document.querySelector('input[name="user_manager_name"]').value = '';
+            document.querySelector('input[name="user_location"]').value = '';
+        }
+    }
+    
+    requestType.addEventListener('change', toggleSections);
+    userId.addEventListener('change', populateUserDetails);
+    
+    // Initial setup
+    toggleSections();
+});
+</script>
+{% endblock %}

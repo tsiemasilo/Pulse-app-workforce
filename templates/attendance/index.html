@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Management - Pulse Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-calendar-check me-2"></i>Attendance Management</h1>
+            {% if current_user.role in ['admin', 'manager', 'team_leader'] %}
+            <a href="{{ url_for('main.manage_attendance') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Update Attendance
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Attendance Records</h5>
+            </div>
+            <div class="card-body">
+                {% if records %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Employee</th>
+                                    <th>Status</th>
+                                    <th>Leave Type</th>
+                                    <th>Comment</th>
+                                    <th>New Team</th>
+                                    <th>Updated By</th>
+                                    <th>Updated At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in records %}
+                                <tr>
+                                    <td>{{ record.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {{ record.employee.full_name }}
+                                        <br><small class="text-muted">({{ record.employee.employee_id }})</small>
+                                    </td>
+                                    <td>
+                                        {% if record.status == 'at_work' %}
+                                            <span class="badge bg-success">At Work</span>
+                                        {% elif record.status == 'leave' %}
+                                            <span class="badge bg-warning">On Leave</span>
+                                        {% elif record.status == 'absent' %}
+                                            <span class="badge bg-danger">Absent</span>
+                                        {% elif record.status == 'moved_temp' %}
+                                            <span class="badge bg-info">Moved (Temp)</span>
+                                        {% elif record.status == 'moved_perm' %}
+                                            <span class="badge bg-secondary">Moved (Perm)</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">{{ record.status.title() }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if record.leave_type %}
+                                            <span class="badge bg-light text-dark">{{ record.leave_type.replace('_', ' ').title() }}</span>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if record.comment %}
+                                            <span data-bs-toggle="tooltip" title="{{ record.comment }}">
+                                                {{ record.comment[:50] }}{% if record.comment|length > 50 %}...{% endif %}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">No comment</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if record.new_team_leader %}
+                                            {{ record.new_team_leader.full_name }}
+                                        {% else %}
+                                            <span class="text-muted">No change</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ record.created_by.full_name }}</td>
+                                    <td>{{ record.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                        <h5>No Attendance Records Found</h5>
+                        <p>There are no attendance records to display.</p>
+                        {% if current_user.role in ['admin', 'manager', 'team_leader'] %}
+                        <a href="{{ url_for('main.manage_attendance') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add Attendance Record
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}
